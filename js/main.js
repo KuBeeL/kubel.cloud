@@ -22,8 +22,11 @@ function cyan(text) {
 function red(text) {
     return hexcolor("#ff0000", text);
 }
+function pink(text) {
+    return hexcolor("#d56bd6", text);
+}
 
-var e = darkRed("root")+white("@")+blue("kubel.tech");
+var e = red("root")+yellow("@")+cyan("kubel.tech");
 var App = {
     echo: function (text) {
         if (text.includes("AAAA")) {
@@ -42,7 +45,6 @@ var App = {
     },
 
     ls: function () {
-        this.echo('autoexec.cfg');
         this.echo(blue('js'));
         this.echo(red('CLASSIFIED.tar.gz'));
         this.echo('passwords.txt');
@@ -53,22 +55,6 @@ var App = {
         this.echo("root");
 
         if (ga != undefined) ga('send', 'event', 'whoami');
-    },
-    blog: function () {
-        if (ga != undefined) ga('send', 'event', 'blog');
-        this.echo("Loading the blog... Wait a sec ...")
-        setTimeout(function () {
-            document.location.href = 'http://blog.huntergregal.com';
-        }, 1000);
-    },
-    publicPGPkey: function () {
-        showPGP(this);
-        if (ga != undefined) ga('send', 'event', 'publicPGPkey');
-    },
-    donate: function () {
-        this.echo("\nBitcoin (BTC) - 3JpTRwpCkhvCE5erhyhr69UeXEewUEshQ4\n");
-        this.echo("Ethereum (ETH) - 0xe587B22C61706Dc612561BB5b9f6736dCFF95F77\n");
-        if (ga != undefined) ga('send', 'event', 'tip');
     },
     su: function (user) {
         this.echo("Not today, " + user)
@@ -100,7 +86,7 @@ var App = {
         if (ga != undefined) ga('send', 'event', 'shutdown');
     },
     env: function () {
-        this.echo(green("NAME=KuBeL\nTITLE=NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\n_=/usr/bin/env"));
+        this.echo(green("NAME=KuBeL\nTITLE=Systems&NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\nMAIL=contact@kubel.tech\n_=/usr/bin/env"));
         if (ga != undefined) ga('send', 'event', 'env');
     },
     github: function () {
@@ -122,30 +108,39 @@ window.mobileAndTabletcheck = function () {
 
 jQuery(document).ready(function ($) {
 
-
-
     $('body').terminal(App, {
-        greetings: yellow("Starting udev:...................................( OK )\n" +
-            "Mount devpts:....................................( OK )\n" +
-            "Configure kernel options.........................( OK )\n" +
-            "Setting clock: " + Date.now() + ".....................( OK )\n" +
-            "SYSTEM BOOT COMPLETE.............................( OK )\n\n\n" +
+        greetings: yellow("Starting udev kernel device manager:............( OK )\n" +
+            "Mounted /dev/pts:...............................( OK )\n" +
+            "Configuring kernel parameters...................( OK )\n" +
+            "Setting system clock to UTC, current time: " + new Date().toISOString() + "....( OK )\n" +
+            "Started Login Service...........................( OK )\n" +
+            "SYSTEM BOOT COMPLETE............................( OK )\n\n\n" +
             "~MOTD~\n") +
-            green(" ____  __.    __________       .____     \n" +
-            "|    |/ _|__ _\______   \ ____ |    |    \n" +
-            "|      < |  |  \    |  _// __ \|    |    \n" +
-            "|    |  \|  |  /    |   \  ___/|    |___ " +
-            "|  \|  |  /    |   \  ___/|    |___ \n" +
-            "|____|__ \____/|______  /\___  >_______ \\" +
-            "        \/            \/     \/        \/\n") +
+            green("     *****                                 ***** **                  ***** *      \n" +
+                "  ******                                ******  ***               ******  *       \n" +
+                " **   *  *    **                       **   *  * **              **   *  *        \n" +
+                "*    *  *   **** *                    *    *  *  **             *    *  *         \n" +
+                "    *  *     ****       **   ****         *  *   *                  *  *          \n" +
+                "   ** **    * **         **    ***  *    ** **  *        ***       ** **          \n" +
+                "   ** **   *             **     ****     ** ** *        * ***      ** **          \n" +
+                "   ** *****              **      **      ** ***        *   ***     ** **          \n" +
+                "   ** ** ***             **      **      ** ** ***    **    ***    ** **          \n" +
+                "   ** **   ***           **      **      ** **   ***  ********     ** **          \n" +
+                "   *  **    ***          **      **      *  **     ** *******      *  **          \n" +
+                "      *       ***        **      **         *      ** **              *           \n" +
+                "  ****         ***        ******* **    ****     ***  ****    *   ****           *\n" +
+                " *  *****        ***  *    *****   **  *  ********     *******   *  ************* \n" +
+                "*    ***           ***                *     ****        *****   *     *********   \n" +
+                "*                                     *                         *                 \n" +
+                " **                                    **                        **               \n") +
             yellow("Welcome to KuBeL's personal website!\n\n" +
             "Quick Commands\n" +
             "\techo          env          help\n" +
             "\tid           ls           whoami\n\n") +
-            e + white(":") + cyan("/var/www") + yellow("$ ") + "NAME=KuBeL\nTITLE=NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\n_=/usr/bin/env",
+            e + " " + yellow("/var/www ") + pink("# ") + "env\n[[b;#44D544;]NAME=KuBeL\nTITLE=NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\nMAIL=contact@kubel.tech\n_=/usr/bin/env]",
         prompt: function (p) {
-            var path = cyan('/var/www');
-            p(e + white(":") + path + yellow("$ "));
+            var path = yellow('/var/www ');
+            p(e + " " + path + pink("# "));
         },
         onBlur: function () {
             // prevent loosing focus
@@ -161,7 +156,6 @@ jQuery(document).ready(function ($) {
 function showHelp(consoleObj) {
     consoleObj.echo("Available commands:");
     consoleObj.echo(green("\tclear") +"             #Clear the console");
-    consoleObj.echo(green("\tdonate") +"            #Support my efforts (BTC)");
     consoleObj.echo(green("\techo") +"              #Echo...");
     consoleObj.echo(green("\tenv") +"               #Display environment variables");
     consoleObj.echo(green("\tgithub") +"            #Visit my github");
