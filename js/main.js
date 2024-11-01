@@ -44,10 +44,8 @@ var App = {
         if (ga != undefined) ga('send', 'event', 'help');
     },
     projects: function () {
-        this.echo("<a href='https://botmarket.ovh' target='_blank'>BotMarket</a><br><a href='https://discord.gg/annunaki' target='_blank'>Annunaki<a/>", {
-            raw: true
-        });
-
+        this.echo(cyan("https://botmarket.ovh"));
+        this.echo(darkRed("https://discord.gg/annunaki"));
         if (ga != undefined) ga('send', 'event', 'projects');
     },
     
