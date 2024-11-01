@@ -43,7 +43,14 @@ var App = {
 
         if (ga != undefined) ga('send', 'event', 'help');
     },
+    projects: function () {
+        this.echo("<a href='https://botmarket.ovh' target='_blank'>BotMarket</a><br><a href='https://discord.gg/annunaki' target='_blank'>Annunaki<a/>", {
+            raw: true
+        });
 
+        if (ga != undefined) ga('send', 'event', 'projects');
+    },
+    
     ls: function () {
         this.echo(blue('js'));
         this.echo(red('CLASSIFIED.tar.gz'));
@@ -162,6 +169,7 @@ function showHelp(consoleObj) {
     consoleObj.echo(green("\thelp") +"              #This help message");
     consoleObj.echo(green("\tid") +"                #Id...");
     consoleObj.echo(green("\tls") +"                #Ls...");
+    consoleObj.echo(green("\tprojects") +"          #My projects");
     consoleObj.echo(green("\tshutdown") +"          #Shutdown system");
     consoleObj.echo(green("\twhoami") +"            #Whomai...");
     consoleObj.echo(green("\twww") +"               #Display information about this site");
