@@ -358,9 +358,29 @@ var App = {
                     console.error("nslookup reverse error:", err);
                 });
         }
+    },
+    ifconfig: function () {
+        const self = this;
+
+        fetch("https://api.ipify.org?format=json")
+            .then(response => response.json())
+            .then(data => {
+                const ip = data.ip;
+                // Format style ifconfig avec IP publique
+                const output =
+                    "eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n" +
+                    "\tinet " + ip + "  netmask 255.255.255.0  broadcast 255.255.255.255\n" +
+                    "\tinet6 fe80::a00:27ff:fe4e:66a1  prefixlen 64  scopeid 0x20<link>\n" +
+                    "\tether 08:00:27:4e:66:a1  txqueuelen 1000  (Ethernet)\n" +
+                    "\tRX packets 1000  bytes 800000 (800.0 KB)\n" +
+                    "\tTX packets 1000  bytes 900000 (900.0 KB)";
+                self.echo(output);
+            })
+            .catch(err => {
+                self.error("An error has occured");
+                console.error(err);
+            });
     }
-
-
 
 }
 
@@ -430,6 +450,7 @@ function showHelp(consoleObj) {
     consoleObj.echo(green("\tgithub") + "            #Visit my github");
     consoleObj.echo(green("\thelp") + "              #This help message");
     consoleObj.echo(green("\tid") + "                #Id...");
+    consoleObj.echo(green("\tifconfig") + "          #Display network interfaces");
     consoleObj.echo(green("\tls") + "                #Ls...");
     consoleObj.echo(green("\tnmap") + "              #Fake port scanner like nmap");
     consoleObj.echo(green("\tnslookup") + "          #(Real) DNS lookup");
