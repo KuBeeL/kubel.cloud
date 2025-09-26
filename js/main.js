@@ -291,7 +291,76 @@ var App = {
                 `${proc.pid.toString().padStart(5, ' ')} ${proc.tty.padEnd(12, ' ')} ${timeStr} ${proc.command}`
             );
         });
+    },
+    nslookup: function (input) {
+        const self = this;
+
+        if (!input) {
+            this.echo(red("Usage: nslookup <hostname or IP>"));
+            return;
+        }
+
+        // Détecter si l’input est une IP (IPv4 simple)
+        const ipPattern = /^(\d{1,3}\.){3}\d{1,3}$/;
+        const isIP = ipPattern.test(input);
+
+        const dnsServer = "dns.google";
+        const dnsIp = "8.8.8.8";
+
+        // Affichage style Debian
+        this.echo("Server:         " + dnsServer);
+        this.echo("Address:        " + dnsIp + "#53");
+        this.echo("");  // ligne vide
+
+        if (!isIP) {
+            // Forward lookup (nom → IP)
+            const url = "https://dns.google/resolve?name=" + encodeURIComponent(input) + "&type=A";
+            fetch(url)
+                .then(r => r.json())
+                .then(json => {
+                    if (!json || json.Status !== 0 || !json.Answer) {
+                        self.echo("** server can't find " + input + ": NXDOMAIN");
+                        return;
+                    }
+                    self.echo("Non-authoritative answer:");
+                    self.echo("Name:   " + input);
+                    json.Answer.forEach(ans => {
+                        if (ans.type === 1) {
+                            self.echo("Address: " + ans.data);
+                        }
+                    });
+                })
+                .catch(err => {
+                    self.error("Error: DNS lookup failed for " + input);
+                    console.error("nslookup error:", err);
+                });
+        } else {
+            // Reverse lookup (IP → nom) → on fait une requête PTR
+            const reversed = input.split('.').reverse().join('.') + ".in-addr.arpa";
+            const url = "https://dns.google/resolve?name=" + encodeURIComponent(reversed) + "&type=PTR";
+            fetch(url)
+                .then(r => r.json())
+                .then(json => {
+                    if (!json || json.Status !== 0 || !json.Answer) {
+                        self.echo("** server can't find " + input + ": NXDOMAIN");
+                        return;
+                    }
+                    self.echo("Non-authoritative answer:");
+                    // Afficher la ligne type “IP.in-addr.arpa    name = domaine.”
+                    json.Answer.forEach(ans => {
+                        if (ans.type === 12) {  // 12 = PTR
+                            self.echo(reversed + "    name = " + ans.data);
+                        }
+                    });
+                })
+                .catch(err => {
+                    self.error("Error: Reverse lookup failed for " + input);
+                    console.error("nslookup reverse error:", err);
+                });
+        }
     }
+
+
 
 }
 
@@ -363,8 +432,9 @@ function showHelp(consoleObj) {
     consoleObj.echo(green("\tid") + "                #Id...");
     consoleObj.echo(green("\tls") + "                #Ls...");
     consoleObj.echo(green("\tnmap") + "              #Fake port scanner like nmap");
+    consoleObj.echo(green("\tnslookup") + "          #(Real) DNS lookup");
     consoleObj.echo(green("\tprojects") + "          #My projects");
-    consoleObj.echo(green("\tping") + "              #Ping an IP or domain (kind of real)");
+    consoleObj.echo(green("\tping") + "              #(Kind of real) Ping an IP or domain");
     consoleObj.echo(green("\tps") +"                #List active processes");
     consoleObj.echo(green("\tshutdown") + "          #Shutdown system");
     consoleObj.echo(green("\twho") + "               #List logged-in users");
