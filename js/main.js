@@ -26,7 +26,40 @@ function pink(text) {
     return hexcolor("#d56bd6", text);
 }
 
-var e = red("root")+yellow("@")+cyan("kubel.tech");
+function ping(ip, callback) {
+    var img = new Image();
+    var start = new Date().getTime();
+    var inUse = true;
+
+    img.onload = function () {
+        if (inUse) {
+            inUse = false;
+            var duration = new Date().getTime() - start;
+            callback('responded', duration);
+        }
+    };
+    img.onerror = function (e) {
+        if (inUse) {
+            inUse = false;
+            var duration = new Date().getTime() - start;
+            callback('responded', duration);
+        }
+    };
+
+    // Déclencher un timeout si aucune réponse
+    setTimeout(function () {
+        if (inUse) {
+            inUse = false;
+            callback('timeout');
+        }
+    }, 1500); // timeout après 1.5s
+
+    // Essayer de charger une ressource pour tester la latence
+    img.src = "http://" + ip + "/favicon.ico?" + Math.random(); // Ajout d’un cache-buster
+}
+
+
+var e = red("root") + yellow("@") + cyan("kubel.cloud");
 var App = {
     echo: function (text) {
         if (text.includes("AAAA")) {
@@ -48,7 +81,7 @@ var App = {
         this.echo(darkRed("https://discord.gg/annunaki"));
         if (ga != undefined) ga('send', 'event', 'projects');
     },
-    
+
     ls: function () {
         this.echo(blue('js'));
         this.echo(red('CLASSIFIED.tar.gz'));
@@ -86,12 +119,12 @@ var App = {
     shutdown: function () {
         this.error('SYSTEM HALT!');
         setTimeout(function () {
-            document.location.href = 'https://kubel.tech';
+            document.location.href = 'https://kubel.cloud';
         }, 2500);
         if (ga != undefined) ga('send', 'event', 'shutdown');
     },
     env: function () {
-        this.echo(green("NAME=KuBeL\nTITLE=Systems&NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\nMAIL=contact@kubel.tech\n_=/usr/bin/env"));
+        this.echo(green("NAME=KuBeL\nTITLE=Systems&NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\nMAIL=contact@kubel.cloud\n_=/usr/bin/env"));
         if (ga != undefined) ga('send', 'event', 'env');
     },
     github: function () {
@@ -100,7 +133,166 @@ var App = {
             document.location.href = 'https://github.com/kubeel';
         }, 1000);
         if (ga != undefined) ga('send', 'event', 'env');
+    },
+    ping: function (ip) {
+        if (!ip) {
+            this.echo(red("Usage: ping <IP or domain>"));
+            return;
+        }
+
+        this.echo("Pinging " + yellow(ip) + " ...");
+
+        ping(ip, (status, time) => {
+            if (status === 'timeout') {
+                this.error("Request to " + ip + " timed out.");
+            } else {
+                this.echo(green("Reply from " + ip + ": time=" + time + "ms"));
+            }
+
+            if (typeof ga !== 'undefined') {
+                ga('send', 'event', 'ping', 'result', status);
+            }
+        });
+    },
+    nmap: function (target) {
+        if (!target) {
+            this.echo(red("Usage: nmap <IP or domain>"));
+            return;
+        }
+
+        const self = this;
+
+        this.echo("Starting Nmap 7.94 ( https://nmap.org ) at " + new Date().toString());
+        this.echo("Nmap scan report for " + cyan(target));
+        this.echo("Host is up (fake latency).");
+
+        const fakePorts = [
+            { port: 22, service: 'ssh' },
+            { port: 80, service: 'http' },
+            { port: 443, service: 'https' },
+            { port: 3306, service: 'mysql' },
+            { port: 8080, service: 'http-alt' },
+        ];
+
+        let totalTime = 0;
+
+        fakePorts.forEach((p) => {
+            const delay = Math.floor(Math.random() * 900) + 600;
+            totalTime += delay;
+
+            setTimeout(() => {
+                self.echo(p.port + "/tcp  open  " + green(p.service));
+            }, totalTime);
+        });
+
+        setTimeout(() => {
+            self.echo("\nNmap done: 1 IP address (1 host up) scanned in " + (totalTime / 1000).toFixed(2) + " seconds");
+        }, totalTime + 300);
+
+        if (typeof ga !== 'undefined') {
+            ga('send', 'event', 'nmap', 'scan', target);
+        }
+    },
+    who: function () {
+        const self = this;
+
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+
+        function randomPastTime() {
+            const totalNowMinutes = currentHour * 60 + currentMinute;
+            const randomMinutes = Math.floor(Math.random() * totalNowMinutes);
+            const hour = Math.floor(randomMinutes / 60);
+            const minute = randomMinutes % 60;
+            return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+        }
+
+        // Heure exacte du chargement pour root
+        const rootLoad = window.pageLoadTime || now;
+        const rootHour = String(rootLoad.getHours()).padStart(2, '0');
+        const rootMinute = String(rootLoad.getMinutes()).padStart(2, '0');
+        const rootTime = `${rootHour}:${rootMinute}`;
+
+        const users = [
+            {
+                user: "root",
+                tty: "pts/0",
+                time: rootTime,
+                host: "localhost"
+            },
+            {
+                user: "kubel",
+                tty: "tty1",
+                time: randomPastTime(),
+                host: ":0"
+            },
+            {
+                user: "elliot",
+                tty: "pts/1",
+                time: randomPastTime(),
+                host: "192.251.68.254"
+            }
+        ];
+
+        users.forEach(u => {
+            const date = `${yyyy}-${mm}-${dd} ${u.time}`;
+            self.echo(
+                yellow(u.user.padEnd(12)) +
+                u.tty.padEnd(8) +
+                date.padEnd(20) +
+                "(" + cyan(u.host) + ")"
+            );
+        });
+
+        if (typeof ga !== 'undefined') {
+            ga('send', 'event', 'who', 'list');
+        }
+    },
+    uptime: function () {
+        var seconds = Math.floor((Date.now() - window.pageLoadTime) / 1000);
+        var h = Math.floor(seconds / 3600);
+        var m = Math.floor((seconds % 3600) / 60);
+        var s = seconds % 60;
+        this.echo(`up ${h} hours, ${m} minutes, ${s} seconds`);
+    },
+    ps: function () {
+        const now = Date.now();
+        const loadTime = window.pageLoadTime || new Date(now - 10 * 60 * 1000); // fallback
+        const uptimeSeconds = Math.max(1, Math.floor((now - loadTime) / 1000));
+
+        // Génère un temps CPU aléatoire dans l'uptime écoulé
+        function generateCpuTime(maxSeconds) {
+            const cpuSeconds = Math.floor(Math.random() * maxSeconds);
+            const minutes = Math.floor(cpuSeconds / 60);
+            const seconds = cpuSeconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        const processes = [
+            { pid: 1, user: "root", tty: "pts/0", command: "/sbin/init" },
+            { pid: 234, user: "kubel", tty: "tty1", command: "bash" },
+            { pid: 567, user: "kubel", tty: "tty1", command: "vim kubel.cloud.conf" },
+            { pid: 890, user: "root", tty: "pts/0", command: "sshd" },
+            { pid: 2001, user: "elliot", tty: "pts/1", command: "sshd" },
+            { pid: 2002, user: "elliot", tty: "pts/1", command: "bash" },
+            { pid: 2020, user: "elliot", tty: "pts/1", command: "top" },
+            { pid: 2100, user: "kubel", tty: "tty1", command: "python script.py" },
+            { pid: 2150, user: "elliot", tty: "pts/1", command: "vim passwords.txt" }
+        ];
+
+        this.echo('  PID TTY          TIME CMD');
+        processes.forEach(proc => {
+            const timeStr = generateCpuTime(uptimeSeconds);
+            this.echo(
+                `${proc.pid.toString().padStart(5, ' ')} ${proc.tty.padEnd(12, ' ')} ${timeStr} ${proc.command}`
+            );
+        });
     }
+
 }
 
 window.mobileAndTabletcheck = function () {
@@ -113,11 +305,13 @@ window.mobileAndTabletcheck = function () {
 
 jQuery(document).ready(function ($) {
 
-    $('body').terminal(App, {
+    window.pageLoadTime = new Date();
+
+    var term = $('body').terminal(App, {
         greetings: yellow("Starting udev kernel device manager:............( OK )\n" +
             "Mounted /dev/pts:...............................( OK )\n" +
             "Configuring kernel parameters...................( OK )\n" +
-            "Setting system clock to UTC, current time: " + new Date().toISOString() + "....( OK )\n" +
+            "Setting system clock to UTC, current time: " + window.pageLoadTime.toISOString() + "....( OK )\n" +
             "Started Login Service...........................( OK )\n" +
             "SYSTEM BOOT COMPLETE............................( OK )\n\n\n" +
             "~MOTD~\n") +
@@ -139,10 +333,10 @@ jQuery(document).ready(function ($) {
                 "*                                     *                         *                 \n" +
                 " **                                    **                        **               \n") +
             yellow("Welcome to KuBeL's personal website!\n\n" +
-            "Quick Commands\n" +
-            "\techo          env          help\n" +
-            "\tid           ls           whoami\n\n") +
-            e + " " + yellow("/var/www ") + pink("# ") + "env\n[[b;#44D544;]NAME=KuBeL\nTITLE=NetworkEngineeringStudent\nGITHUB=https://github.com/kubeel\nDISCORD=kubel\nMAIL=contact@kubel.tech\n_=/usr/bin/env]",
+                "Quick Commands\n" +
+                "\techo          env          help\n" +
+                "\tid           ls           whoami\n\n") +
+            e + " " + yellow("/var/www ") + pink("# ") + "env",
         prompt: function (p) {
             var path = yellow('/var/www ');
             p(e + " " + path + pink("# "));
@@ -151,24 +345,29 @@ jQuery(document).ready(function ($) {
             // prevent loosing focus
             return false;
         },
-        tabcompletion: true
+
+        tabcompletion: true,
     });
 
-
+    App.env.call(term);
 
 });
 
 function showHelp(consoleObj) {
     consoleObj.echo("Available commands:");
-    consoleObj.echo(green("\tclear") +"             #Clear the console");
-    consoleObj.echo(green("\techo") +"              #Echo...");
-    consoleObj.echo(green("\tenv") +"               #Display environment variables");
-    consoleObj.echo(green("\tgithub") +"            #Visit my github");
-    consoleObj.echo(green("\thelp") +"              #This help message");
-    consoleObj.echo(green("\tid") +"                #Id...");
-    consoleObj.echo(green("\tls") +"                #Ls...");
-    consoleObj.echo(green("\tprojects") +"          #My projects");
-    consoleObj.echo(green("\tshutdown") +"          #Shutdown system");
-    consoleObj.echo(green("\twhoami") +"            #Whomai...");
-    consoleObj.echo(green("\twww") +"               #Display information about this site");
+    consoleObj.echo(green("\tclear") + "             #Clear the console");
+    consoleObj.echo(green("\techo") + "              #Echo...");
+    consoleObj.echo(green("\tenv") + "               #Display environment variables");
+    consoleObj.echo(green("\tgithub") + "            #Visit my github");
+    consoleObj.echo(green("\thelp") + "              #This help message");
+    consoleObj.echo(green("\tid") + "                #Id...");
+    consoleObj.echo(green("\tls") + "                #Ls...");
+    consoleObj.echo(green("\tnmap") + "              #Fake port scanner like nmap");
+    consoleObj.echo(green("\tprojects") + "          #My projects");
+    consoleObj.echo(green("\tping") + "              #Ping an IP or domain (kind of real)");
+    consoleObj.echo(green("\tps") +"                #List active processes");
+    consoleObj.echo(green("\tshutdown") + "          #Shutdown system");
+    consoleObj.echo(green("\twho") + "               #List logged-in users");
+    consoleObj.echo(green("\twhoami") + "            #Whomai...");
+    consoleObj.echo(green("\twww") + "               #Display information about this site");
 }
