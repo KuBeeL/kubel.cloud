@@ -78,7 +78,6 @@ var App = {
     },
     projects: function () {
         this.echo(cyan("https://botmarket.ovh"));
-        this.echo(darkRed("https://discord.gg/annunaki"));
         if (ga != undefined) ga('send', 'event', 'projects');
     },
 
