@@ -84,6 +84,8 @@ var App = {
     ls: function () {
         this.echo(blue('js'));
         this.echo(red('CLASSIFIED.tar.gz'));
+        this.echo('favicon.ico');
+        this.echo('index.html');
         this.echo('passwords.txt');
         this.echo('theSecretToLife.txt');
         if (ga != undefined) ga('send', 'event', 'ls');
