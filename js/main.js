@@ -120,7 +120,7 @@ var App = {
     shutdown: function () {
         this.error('SYSTEM HALT!');
         setTimeout(function () {
-            document.location.href = 'https://kubel.cloud';
+            window.location.reload();
         }, 2500);
         if (ga != undefined) ga('send', 'event', 'shutdown');
     },
@@ -398,6 +398,7 @@ jQuery(document).ready(function ($) {
                 "Quick Commands\n" +
                 "\techo          env          help\n" +
                 "\tid           ls           whoami\n\n") +
+            e + " " + yellow("~ ") + pink("# ") + "cd /var/www\n" +
             e + " " + yellow("/var/www ") + pink("# ") + "env",
         prompt: function (p) {
             var path = yellow('/var/www ');
@@ -416,7 +417,7 @@ jQuery(document).ready(function ($) {
     var bootScreen = document.getElementById('boot-screen');
     var bootLog = document.getElementById('boot-log');
     var bootLines = [
-        { text: '[    0.000000] Linux version 6.1.0-18-amd64 (Debian 6.1.76-1)', status: false },
+        { text: '[    0.000000] Linux version 6.12.38+deb13-amd64 (Debian 6.12.38-1)', status: false },
         { text: '[    0.184221] Kernel command line: BOOT_IMAGE=/boot/vmlinuz root=/dev/sda1 ro quiet', status: false },
         { text: '[    0.291503] x86/fpu: Supporting XSAVE feature 0x001: x87 floating point registers', status: false },
         { text: '[    0.342118] Memory: 8123456K available for general use', status: false },
@@ -434,9 +435,7 @@ jQuery(document).ready(function ($) {
         { text: '[  OK  ] Started systemd-user-sessions.service - Permit User Sessions.', status: true },
         { text: '[  OK  ] Reached target multi-user.target - Multi-User System.', status: true },
         { text: '', status: false },
-        { text: 'Debian GNU/Linux 13 kubel.cloud tty1', status: false },
-        { text: 'Starting session for root...', status: false },
-        { text: 'kubel.cloud login: root (automatic login)', status: false }
+        { text: 'Debian GNU/Linux 13 kubel.cloud tty1', status: false }
     ];
 
     function appendBootLine(line) {
