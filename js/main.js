@@ -28,7 +28,6 @@ function pink(text) {
 
 function ping(ip, callback) {
     var img = new Image();
-    var start = new Date().getTime();
     var inUse = true;
 
     img.onload = function () {
@@ -60,6 +59,7 @@ function ping(ip, callback) {
 
 
 var e = red("root") + yellow("@") + cyan("kubel.cloud");
+var terminalPath = '~';
 var App = {
     echo: function (text) {
         if (text.includes("AAAA")) {
@@ -89,6 +89,15 @@ var App = {
         this.echo('passwords.txt');
         this.echo('theSecretToLife.txt');
         if (ga != undefined) ga('send', 'event', 'ls');
+    },
+    cd: function (path) {
+        if (!path || path === '~') {
+            terminalPath = '~';
+        } else if (path === '/var/www') {
+            terminalPath = path;
+        } else {
+            this.error("cd: " + path + ": No such directory");
+        }
     },
     whoami: function () {
         this.echo("root");
@@ -397,12 +406,9 @@ jQuery(document).ready(function ($) {
             yellow("Welcome to KuBeL's personal website!\n\n" +
                 "Quick Commands\n" +
                 "\techo          env          help\n" +
-                "\tid           ls           whoami\n\n") +
-            e + " " + yellow("~ ") + pink("# ") + "cd /var/www\n" +
-            e + " " + yellow("/var/www ") + pink("# ") + "env",
+                "\tid           ls           whoami\n\n"),
         prompt: function (p) {
-            var path = yellow('/var/www ');
-            p(e + " " + path + pink("# "));
+            p(e + " " + yellow(terminalPath + " ") + pink("# "));
         },
         onBlur: function () {
             // prevent loosing focus
@@ -412,7 +418,42 @@ jQuery(document).ready(function ($) {
         tabcompletion: true,
     });
 
-    App.env.call(term);
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    term.disable();
+
+    function typeStartupCommand(command, callback) {
+        var typedLength = 0;
+
+        function typeNextCharacter() {
+            if (typedLength < command.length) {
+                typedLength += 1;
+                term.set_command(command.slice(0, typedLength));
+                window.setTimeout(typeNextCharacter, reducedMotion ? 0 : 55 + Math.random() * 65);
+                return;
+            }
+
+            window.setTimeout(function () {
+                term.exec(command);
+                term.set_command('');
+                callback();
+            }, reducedMotion ? 0 : 180);
+        }
+
+        typeNextCharacter();
+    }
+
+    function startSiteWelcome() {
+        window.setTimeout(function () {
+            typeStartupCommand('cd /var/www', function () {
+                window.setTimeout(function () {
+                    typeStartupCommand('env', function () {
+                        term.enable();
+                        term.focus();
+                    });
+                }, reducedMotion ? 0 : 260);
+            });
+        }, reducedMotion ? 0 : 900);
+    }
 
     var bootScreen = document.getElementById('boot-screen');
     var bootLog = document.getElementById('boot-log');
@@ -475,6 +516,7 @@ jQuery(document).ready(function ($) {
         window.setTimeout(function () {
             document.body.classList.remove('is-booting');
             bootScreen.remove();
+            startSiteWelcome();
         }, reducedMotion ? 80 : 220);
     }
 
