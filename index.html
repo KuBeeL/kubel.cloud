@@ -17,14 +17,67 @@
   gtag('js', new Date());
 </script>
     </head>
-    <body>
+    <body class="is-booting">
     <style>
         body {
             margin: 0;
-            height: 100vh; /* Prend la hauteur de la fenêtre */
-            background-color: black; /* Remplacez par la couleur désirée */
+          min-height: 100vh;
+          background-color: black;
+        }
+
+        body.is-booting .terminal {
+          opacity: 0;
+        }
+
+        #boot-screen {
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          overflow: auto;
+          padding: 32px clamp(20px, 5vw, 72px);
+          box-sizing: border-box;
+          background: #000;
+          color: #c9d1ca;
+          font: 14px/1.7 'Source Code Pro', monospace;
+        }
+
+        .boot-heading {
+          margin-bottom: 20px;
+          color: #e7eee8;
+        }
+
+        .boot-line {
+          min-height: 1.7em;
+          white-space: pre-wrap;
+        }
+
+        .boot-status {
+          color: #62d787;
+        }
+
+        .boot-cursor {
+          display: inline-block;
+          width: 8px;
+          height: 1em;
+          margin-top: 8px;
+          vertical-align: text-bottom;
+          background: #c9d1ca;
+          animation: boot-blink 1s steps(2, start) infinite;
+        }
+
+        @keyframes boot-blink {
+          to { visibility: hidden; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .boot-cursor { animation: none; }
         }
     </style>
+      <div id="boot-screen" aria-live="polite" aria-label="Démarrage de Debian">
+        <div class="boot-heading">Debian GNU/Linux 13 kubel.cloud tty1</div>
+        <div id="boot-log"></div>
+        <span class="boot-cursor" aria-hidden="true"></span>
+      </div>
     <script>
   (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
   (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),

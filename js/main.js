@@ -376,13 +376,7 @@ jQuery(document).ready(function ($) {
     window.pageLoadTime = new Date();
 
     var term = $('body').terminal(App, {
-        greetings: yellow("Starting udev kernel device manager:............( OK )\n" +
-            "Mounted /dev/pts:...............................( OK )\n" +
-            "Configuring kernel parameters...................( OK )\n" +
-            "Setting system clock to UTC, current time: " + window.pageLoadTime.toISOString() + "....( OK )\n" +
-            "Started Login Service...........................( OK )\n" +
-            "SYSTEM BOOT COMPLETE............................( OK )\n\n\n" +
-            "~MOTD~\n") +
+        greetings: yellow("~MOTD~\n") +
             green("     *****                                 ***** **                  ***** *      \n" +
                 "  ******                                ******  ***               ******  *       \n" +
                 " **   *  *    **                       **   *  * **              **   *  *        \n" +
@@ -419,6 +413,73 @@ jQuery(document).ready(function ($) {
 
     App.env.call(term);
 
+    var bootScreen = document.getElementById('boot-screen');
+    var bootLog = document.getElementById('boot-log');
+    var bootLines = [
+        { text: '[    0.000000] Linux version 6.1.0-18-amd64 (Debian 6.1.76-1)', status: false },
+        { text: '[    0.184221] Kernel command line: BOOT_IMAGE=/boot/vmlinuz root=/dev/sda1 ro quiet', status: false },
+        { text: '[    0.291503] x86/fpu: Supporting XSAVE feature 0x001: x87 floating point registers', status: false },
+        { text: '[    0.342118] Memory: 8123456K available for general use', status: false },
+        { text: '[  OK  ] Started systemd-udevd.service - Device Manager.', status: true },
+        { text: '[  OK  ] Mounted sys-kernel-debug.mount - Kernel Debug File System.', status: true },
+        { text: '[  OK  ] Mounted dev-hugepages.mount - Huge Pages File System.', status: true },
+        { text: '[  OK  ] Reached target local-fs.target - Local File Systems.', status: true },
+        { text: '[  OK  ] Started systemd-journald.service - Journal Service.', status: true },
+        { text: '[  OK  ] Reached target systemd-network-pre.target - Preparation for Network.', status: true },
+        { text: '[  OK  ] Started systemd-timesyncd.service - Network Time Synchronization.', status: true },
+        { text: '[  OK  ] Reached target network-online.target - Network is Online.', status: true },
+        { text: '[  OK  ] Started cron.service - Regular background program processing daemon.', status: true },
+        { text: '[  OK  ] Started ssh.service - OpenBSD Secure Shell server.', status: true },
+        { text: '[  OK  ] Started getty@tty1.service - Getty on tty1.', status: true },
+        { text: '[  OK  ] Started systemd-user-sessions.service - Permit User Sessions.', status: true },
+        { text: '[  OK  ] Reached target multi-user.target - Multi-User System.', status: true },
+        { text: '', status: false },
+        { text: 'Debian GNU/Linux 13 kubel.cloud tty1', status: false },
+        { text: 'Starting session for root...', status: false },
+        { text: 'kubel.cloud login: root (automatic login)', status: false }
+    ];
+
+    function appendBootLine(line) {
+        var row = document.createElement('div');
+        row.className = 'boot-line';
+
+        if (line.status) {
+            var status = document.createElement('span');
+            status.className = 'boot-status';
+            status.textContent = '[  OK  ]';
+            row.appendChild(status);
+            row.appendChild(document.createTextNode(line.text.slice(8)));
+        } else {
+            row.textContent = line.text;
+        }
+
+        bootLog.appendChild(row);
+    }
+
+    var bootIndex = 0;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function showNextBootLine() {
+        if (bootIndex < bootLines.length) {
+            appendBootLine(bootLines[bootIndex]);
+            bootIndex += 1;
+            var delay = reducedMotion ? 0 : 45 + Math.random() * 70;
+
+            if (!reducedMotion && bootIndex % 5 === 0 && Math.random() > 0.3) {
+                delay += 140 + Math.random() * 90;
+            }
+
+            window.setTimeout(showNextBootLine, delay);
+            return;
+        }
+
+        window.setTimeout(function () {
+            document.body.classList.remove('is-booting');
+            bootScreen.remove();
+        }, reducedMotion ? 80 : 220);
+    }
+
+    showNextBootLine();
 });
 
 function showHelp(consoleObj) {
